@@ -45,7 +45,7 @@ export default function TransactionList({ transactions = [], isSimplified }) {
                   }`}
                 >
                   {isCredit ? "+" : ""}
-                  {tx.amount} USD
+                  {tx.amount} RS
                 </p>
 
                 {tx.status === "pending" && (

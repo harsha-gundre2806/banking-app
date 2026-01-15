@@ -39,7 +39,7 @@ export default function CompanionAccess() {
 
           <ul className="space-y-3">
             <li className="p-3 bg-red-50 text-red-800 rounded border border-red-200 font-medium">
-              ⚠️ Unusual $1,000 ATM withdrawal blocked.
+              ⚠️ Unusual ₹1,000 ATM withdrawal blocked.
             </li>
             <li className="p-3 bg-green-50 text-green-800 rounded border border-green-200">
               ✓ Monthly rent paid successfully.

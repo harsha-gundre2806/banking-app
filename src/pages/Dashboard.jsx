@@ -18,7 +18,7 @@ export default function Dashboard({ isSimplified }) {
           {isSimplified ? "My Money" : "Total Balance"}
         </h1>
 
-        <p className="text-5xl font-black mt-2">$12,450.00</p>
+        <p className="text-5xl font-black mt-2">₹ 67,12,450.00</p>
 
         <Button
           variant="primary"

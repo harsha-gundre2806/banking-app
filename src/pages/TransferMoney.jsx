@@ -28,13 +28,13 @@ export default function TransferMoney() {
   useEffect(() => {
     if (step === 2) {
       announce(
-        `Step 2 of 3. Review transfer of ${amount} dollars to ${recipient}.`
+        `Step 2 of 3. Review transfer of ${amount} Rupees to ${recipient}.`
       );
     }
 
     if (step === 3) {
       announce(
-        `Transfer successful. ${amount} dollars sent to ${recipient}.`,
+        `Transfer successful. ${amount} Rupees sent to ${recipient}.`,
         "assertive"
       );
     }
@@ -95,7 +95,7 @@ export default function TransferMoney() {
 
           <Input
             id="amount"
-            label="Amount (USD)"
+            label="Amount (RS)"
             type="number"
             min="1"
             value={amount}
@@ -124,7 +124,7 @@ export default function TransferMoney() {
             <p className="text-sm text-gray-600 dark:text-gray-300">
               You are sending
             </p>
-            <p className="text-4xl font-black">${amount}</p>
+            <p className="text-4xl font-black">₹{amount}</p>
             <p className="mt-3">
               To <span className="font-bold">{recipient}</span>
               <br />
@@ -164,7 +164,7 @@ export default function TransferMoney() {
           </h1>
 
           <p className="text-lg">
-            ${amount} sent to <strong>{recipient}</strong>
+            ₹{amount} sent to <strong>{recipient}</strong>
           </p>
 
           <Button
