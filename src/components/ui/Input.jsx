@@ -1,42 +1,38 @@
-import React from 'react';
-
-export default function Input({ 
-  label, 
-  id, 
-  type = 'text', 
-  error, 
-  instruction, 
-  ...props 
+export default function Input({
+  label,
+  id,
+  error,
+  ...props
 }) {
   return (
-    <div className="flex flex-col gap-2 w-full">
-      {/* Persistent Label (WCAG 3.3.2)  */}
-      <label htmlFor={id} className="text-lg font-semibold text-gray-900">
+    <div className="space-y-1">
+      <label
+        htmlFor={id}
+        className="block text-sm font-medium text-gray-700"
+      >
         {label}
       </label>
 
-      {/* Instruction text (e.g., format requirements)  */}
-      {instruction && (
-        <span id={`${id}-hint`} className="text-sm text-gray-600">
-          {instruction}
-        </span>
-      )}
-
       <input
         id={id}
-        type={type}
-        aria-describedby={error ? `${id}-error` : instruction ? `${id}-hint` : undefined}
         aria-invalid={!!error}
-        className={`p-3 border-2 rounded-md focus:ring-4 focus:ring-blue-500 focus:outline-none 
-          ${error ? 'border-red-700' : 'border-gray-400'}`}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className={`w-full rounded-md border px-3 py-2 focus:outline-none focus:ring-2
+          ${error
+            ? "border-red-500 focus:ring-red-500"
+            : "border-gray-300 focus:ring-indigo-500"
+          }`}
         {...props}
       />
 
-      {/* Error Suggestion (WCAG 3.3.3)  */}
       {error && (
-        <span id={`${id}-error`} role="alert" className="text-red-700 font-bold flex items-center gap-1">
-          <span aria-hidden="true">⚠️</span> {error}
-        </span>
+        <p
+          id={`${id}-error`}
+          className="text-sm text-red-600"
+          role="alert"
+        >
+          {error}
+        </p>
       )}
     </div>
   );

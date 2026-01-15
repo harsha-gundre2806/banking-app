@@ -1,51 +1,81 @@
-import React, { useState } from 'react';
-import Button from '../components/ui/Button';
-import { Play, Square } from 'lucide-react';
+import { useRef, useState } from "react";
+import Button from "../components/ui/Button";
+import { Play, Square } from "lucide-react";
 
-export default function ChartSonifier({ data }) {
+export default function ChartSonifier({ data = [] }) {
   const [isPlaying, setIsPlaying] = useState(false);
+  const audioCtxRef = useRef(null);
+  const timersRef = useRef([]);
+
+  const stopAudio = () => {
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
+    audioCtxRef.current?.close();
+    audioCtxRef.current = null;
+    setIsPlaying(false);
+  };
 
   const playSonification = () => {
-    setIsPlaying(true);
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    
-    data.forEach((point, index) => {
-      setTimeout(() => {
-        const oscillator = audioCtx.createOscillator();
-        const gainNode = audioCtx.createGain();
+    if (!data.length || isPlaying) return;
 
-        oscillator.type = 'sine';
-        // Map transaction amount to frequency (Higher amount = Higher pitch)
-        oscillator.frequency.setValueAtTime(200 + (point.amount / 10), audioCtx.currentTime);
-        
-        oscillator.connect(gainNode);
-        gainNode.connect(audioCtx.destination);
-        
-        oscillator.start();
-        gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
-        oscillator.stop(audioCtx.currentTime + 0.5);
-        
-        if (index === data.length - 1) setIsPlaying(false);
-      }, index * 600);
+    setIsPlaying(true);
+    audioCtxRef.current =
+      new (window.AudioContext || window.webkitAudioContext)();
+
+    data.forEach((point, index) => {
+      const timer = setTimeout(() => {
+        if (!audioCtxRef.current) return;
+
+        const osc = audioCtxRef.current.createOscillator();
+        const gain = audioCtxRef.current.createGain();
+
+        osc.type = "sine";
+        osc.frequency.value = Math.min(1200, 200 + point.amount / 5);
+
+        gain.gain.value = 0.2;
+
+        osc.connect(gain);
+        gain.connect(audioCtxRef.current.destination);
+
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(
+          0.001,
+          audioCtxRef.current.currentTime + 0.4
+        );
+        osc.stop(audioCtxRef.current.currentTime + 0.4);
+
+        if (index === data.length - 1) {
+          setTimeout(stopAudio, 500);
+        }
+      }, index * 550);
+
+      timersRef.current.push(timer);
     });
   };
 
   return (
-    <div className="bg-gray-900 text-white p-6 rounded-xl border-4 border-blue-400">
-      <h3 className="text-xl font-bold mb-2">Audio Spending Chart</h3>
-      <p className="text-gray-400 mb-6 text-sm">
-        Converts your weekly spending into musical tones. High tones represent higher spending.
+    <section
+      className="bg-gradient-to-br from-gray-900 to-gray-800 text-white p-6 rounded-2xl border border-blue-500 shadow-xl"
+      aria-labelledby="audio-chart-title"
+    >
+      <h3 id="audio-chart-title" className="text-xl font-bold mb-2">
+        Audio Spending Chart
+      </h3>
+
+      <p className="text-gray-300 mb-6 text-sm leading-relaxed">
+        Hear your spending trends. Higher tones represent higher amounts.
       </p>
-      
-      <Button 
-        onClick={playSonification} 
-        variant="primary" 
-        className="w-full flex justify-center items-center gap-2 py-4"
-        ariaLabel="Play audio representation of spending chart"
+
+      <Button
+        onClick={isPlaying ? stopAudio : playSonification}
+        variant="primary"
+        disabled={data.length === 0}
+        aria-label="Play audio representation of spending"
+        className="w-full flex items-center justify-center gap-3 py-4 text-lg"
       >
-        {isPlaying ? <Square fill="white" /> : <Play fill="white" />}
-        {isPlaying ? "Playing Audio Chart..." : "Listen to Spending Trend"}
+        {isPlaying ? <Square /> : <Play />}
+        {isPlaying ? "Stop Audio Chart" : "Listen to Spending Trend"}
       </Button>
-    </div>
+    </section>
   );
 }

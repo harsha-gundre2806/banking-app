@@ -1,41 +1,56 @@
-import { useEffect, useCallback } from 'react';
+import { useCallback, useRef } from "react";
 
 /**
- * Hook to manage focus for keyboard navigation.
+ * Keyboard focus management hook (WCAG 2.1.2, 2.4.3)
  */
 export default function useKeyboardFocus() {
-  
-  // Moves focus to a specific element by ID
-  const moveFocus = useCallback((elementId) => {
-    const element = document.getElementById(elementId);
-    if (element) {
-      element.setAttribute('tabIndex', '-1'); // Ensure it can receive focus
-      element.focus();
+  const lastFocusedElement = useRef(null);
+
+  // Move focus to element by ID
+  const moveFocus = useCallback((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+
+    el.setAttribute("tabindex", "-1");
+    el.focus({ preventScroll: true });
+  }, []);
+
+  // Call when opening a modal
+  const saveFocus = () => {
+    lastFocusedElement.current = document.activeElement;
+  };
+
+  // Call when closing a modal
+  const restoreFocus = () => {
+    lastFocusedElement.current?.focus?.();
+  };
+
+  // Trap focus inside container
+  const trapFocus = useCallback((e, containerRef) => {
+    if (e.key !== "Tab" || !containerRef?.current) return;
+
+    const focusable = containerRef.current.querySelectorAll(
+      'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])'
+    );
+
+    if (!focusable.length) return;
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
     }
   }, []);
 
-  // Trap focus inside an element (useful for Modals)
-  const trapFocus = (e, containerRef) => {
-    if (e.key !== 'Tab') return;
-
-    const focusableElements = containerRef.current.querySelectorAll(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
-    const firstElement = focusableElements[0];
-    const lastElement = focusableElements[focusableElements.length - 1];
-
-    if (e.shiftKey) { // Shift + Tab
-      if (document.activeElement === firstElement) {
-        lastElement.focus();
-        e.preventDefault();
-      }
-    } else { // Tab
-      if (document.activeElement === lastElement) {
-        firstElement.focus();
-        e.preventDefault();
-      }
-    }
+  return {
+    moveFocus,
+    trapFocus,
+    saveFocus,
+    restoreFocus,
   };
-
-  return { moveFocus, trapFocus };
 }

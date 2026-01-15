@@ -1,111 +1,128 @@
-import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { useState } from "react";
+import {
+  Home,
+  CreditCard,
+  Send,
+  Eye,
+  LogOut,
+} from "lucide-react";
 
-// Layout & UI
-import Navbar from './components/layout/Navbar';
-import Footer from './components/layout/Footer';
-import SkipLink from './components/layout/SkipLink';
+import Dashboard from "./pages/Dashboard";
+import Transactions from "./pages/Transactions";
+import TransferMoney from "./pages/TransferMoney";
+import CompanionAccess from "./pages/CompanionAccess";
 
-// Accessibility Features
-import ContrastToggle from './components/accessibility/ContrastToggle';
-import LanguageToggle from './components/accessibility/LanguageToggle';
-import VoiceAssistant from './components/accessibility/VoiceAssistant';
-
-// Containers & Hooks
-import SessionGuard from './containers/SessionGuard';
-import useAriaAnnounce from './hooks/useAriaAnnounce';
-
-// Pages
-import Dashboard from './pages/Dashboard';
-import Transactions from './pages/Transactions';
-import TransferMoney from './pages/TransferMoney';
-import CompanionAccess from './pages/CompanionAccess';
+import ContrastToggle from "./components/accessibility/ContrastToggle";
+import LanguageToggle from "./components/accessibility/LanguageToggle";
+import VoiceAssistant from "./components/accessibility/VoiceAssistant";
 
 export default function App() {
-  const [isHighContrast, setIsHighContrast] = useState(false);
+  const [page, setPage] = useState("dashboard");
   const [isSimplified, setIsSimplified] = useState(false);
-  const { AnnouncementRegion, announce } = useAriaAnnounce();
-
-  // Innovation: Announce theme changes to screen readers
-  useEffect(() => {
-    const theme = isHighContrast ? "High contrast mode enabled" : "Standard contrast mode enabled";
-    const language = isSimplified ? "Simplified language enabled" : "Standard banking terms enabled";
-    announce(`${theme}. ${language}.`);
-  }, [isHighContrast, isSimplified, announce]);
 
   return (
-    <Router>
-      {/* The 'high-contrast' class on the root allows you to use 
-          Tailwind's 'group' or 'selection' modifiers for global accessibility styling.
-      */}
-      <div className={`min-h-screen flex flex-col transition-colors duration-300 ${
-        isHighContrast ? 'high-contrast bg-black text-yellow-400' : 'bg-gray-50 text-gray-900'
-      }`}>
-        
-        {/* 1. Essential Accessibility Layers (Top of DOM for Screen Readers) */}
-        <SkipLink />
-        <AnnouncementRegion />
-        <SessionGuard />
-        
-        {/* 2. Global Navigation */}
-        <Navbar />
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 to-slate-200 text-gray-900">
+      {/* APP LAYOUT */}
+      <div className="flex min-h-screen">
+        {/* SIDEBAR */}
+        <aside className="w-72 bg-gradient-to-b from-blue-900 to-blue-800 text-white flex flex-col shadow-2xl">
+          {/* LOGO */}
+          <div className="p-6 border-b border-blue-700">
+            <h1 className="text-2xl font-black tracking-wide">
+              Secure<span className="text-yellow-400">Bank</span>
+            </h1>
+            <p className="text-xs opacity-80 mt-1">
+              Accessible Digital Banking
+            </p>
+          </div>
 
-        {/* 3. Accessible Toolbar 
-            WCAG 2.1 Principle: Make it easy for users to find accessibility settings.
-        */}
-        
-        <div 
-          className={`border-b p-3 flex justify-center items-center gap-6 shadow-md ${
-            isHighContrast ? 'bg-zinc-900 border-yellow-400' : 'bg-white border-gray-200'
-          }`} 
-          role="toolbar" 
-          aria-label="Accessibility Preference Tools"
-        >
-          <ContrastToggle 
-            isHighContrast={isHighContrast} 
-            setIsHighContrast={setIsHighContrast} 
-          />
-          <div className="h-8 w-px bg-gray-300" aria-hidden="true" />
-          <LanguageToggle 
-            isSimplified={isSimplified} 
-            setIsSimplified={setIsSimplified} 
-          />
-        </div>
+          {/* NAVIGATION */}
+          <nav className="flex-1 px-4 py-6 space-y-2">
+            <NavButton
+              icon={<Home />}
+              label="Dashboard"
+              active={page === "dashboard"}
+              onClick={() => setPage("dashboard")}
+            />
 
-        {/* 4. Main Content 
-            Note: id="main-content" must match the href in SkipLink.jsx
-        */}
-        <main 
-          id="main-content" 
-          className="flex-grow container mx-auto py-10 px-4 focus:outline-none" 
-          tabIndex="-1"
-        >
-          <Routes>
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
-            <Route 
-              path="/dashboard" 
-              element={<Dashboard isSimplified={isSimplified} />} 
+            <NavButton
+              icon={<CreditCard />}
+              label="Transactions"
+              active={page === "transactions"}
+              onClick={() => setPage("transactions")}
             />
-            <Route 
-              path="/transfers" 
-              element={<TransferMoney isSimplified={isSimplified} />} 
+
+            <NavButton
+              icon={<Send />}
+              label="Transfer Money"
+              active={page === "transfer"}
+              onClick={() => setPage("transfer")}
             />
-            <Route 
-              path="/history" 
-              element={<Transactions isSimplified={isSimplified} />} 
+
+            <NavButton
+              icon={<Eye />}
+              label="Companion Mode"
+              active={page === "companion"}
+              onClick={() => setPage("companion")}
             />
-            <Route 
-              path="/companion" 
-              element={<CompanionAccess />} 
+          </nav>
+
+          {/* FOOTER CONTROLS */}
+          <div className="p-4 border-t border-blue-700 space-y-4">
+            <LanguageToggle
+              isSimplified={isSimplified}
+              onToggle={() => setIsSimplified(!isSimplified)}
             />
-          </Routes>
+
+            <ContrastToggle />
+
+            <button className="flex items-center gap-3 w-full px-4 py-3 rounded-lg text-red-200 hover:bg-red-600/20 transition">
+              <LogOut size={18} />
+              Logout
+            </button>
+          </div>
+        </aside>
+
+        {/* MAIN CONTENT */}
+        <main className="flex-1 p-8 overflow-y-auto">
+          <div className="max-w-6xl mx-auto">
+            {page === "dashboard" && (
+              <Dashboard isSimplified={isSimplified} />
+            )}
+
+            {page === "transactions" && <Transactions />}
+
+            {page === "transfer" && <TransferMoney />}
+
+            {page === "companion" && <CompanionAccess />}
+          </div>
         </main>
-
-        {/* 5. Floating Beyond-WCAG Innovation */}
-        <VoiceAssistant />
-
-        <Footer />
       </div>
-    </Router>
+
+      {/* VOICE ASSISTANT FLOATING BUTTON */}
+      <VoiceAssistant />
+    </div>
+  );
+}
+
+/* -------------------------------- */
+/* NAV BUTTON COMPONENT */
+/* -------------------------------- */
+
+function NavButton({ icon, label, active, onClick }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`flex items-center gap-4 w-full px-4 py-3 rounded-xl font-medium transition-all
+        ${
+          active
+            ? "bg-yellow-400 text-blue-900 shadow-lg"
+            : "text-blue-100 hover:bg-blue-700/50"
+        }`}
+      aria-current={active ? "page" : undefined}
+    >
+      {icon}
+      <span>{label}</span>
+    </button>
   );
 }

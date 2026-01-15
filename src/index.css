@@ -1,1 +1,30 @@
 @import "tailwindcss";
+
+
+.high-contrast {
+  filter: contrast(1.4) saturate(1.2);
+}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* HIGH CONTRAST MODE */
+.high-contrast {
+  background-color: black;
+  color: white;
+}
+
+.high-contrast * {
+  border-color: white !important;
+}
+
+.high-contrast button {
+  background-color: yellow !important;
+  color: black !important;
+}
+
+/* DARK MODE TWEAKS */
+.dark {
+  background-color: #0f172a;
+  color: #e5e7eb;
+}

@@ -1,32 +1,45 @@
-import { useState, useCallback } from 'react';
+import { useCallback, useRef } from "react";
 
 /**
- * Hook to announce messages to screen readers dynamically.
- * @returns {announce, AnnouncementRegion}
+ * Hook to announce messages to screen readers (WCAG 4.1.3).
  */
 export default function useAriaAnnounce() {
-  const [announcement, setAnnouncement] = useState("");
+  const politeRef = useRef(null);
+  const assertiveRef = useRef(null);
 
-  const announce = useCallback((message, priority = 'polite') => {
-    setAnnouncement(""); // Clear previous
-    // Small timeout ensures the screen reader detects the change
+  const announce = useCallback((message, priority = "polite") => {
+    const region =
+      priority === "assertive" ? assertiveRef.current : politeRef.current;
+
+    if (!region) return;
+
+    // Force screen reader to re-read even same message
+    region.textContent = "";
     setTimeout(() => {
-      setAnnouncement(message);
-    }, 100);
+      region.textContent = message;
+    }, 50);
   }, []);
 
-  // This component should be placed at the top level of your App
   const AnnouncementRegion = () => (
-    <div 
-      id="sr-announcer"
-      role="status" 
-      aria-live="polite" 
-      aria-atomic="true"
-      className="sr-only" 
-      style={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden' }}
-    >
-      {announcement}
-    </div>
+    <>
+      {/* Polite announcements */}
+      <div
+        ref={politeRef}
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+      />
+
+      {/* Assertive announcements */}
+      <div
+        ref={assertiveRef}
+        role="alert"
+        aria-live="assertive"
+        aria-atomic="true"
+        className="sr-only"
+      />
+    </>
   );
 
   return { announce, AnnouncementRegion };

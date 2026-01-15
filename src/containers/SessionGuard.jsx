@@ -1,39 +1,62 @@
-import React, { useState, useEffect } from 'react';
-import Modal from '../components/ui/Modal';
-import Button from '../components/ui/Button';
+import { useEffect, useState } from "react";
+import Modal from "../components/ui/Modal";
+import Button from "../components/ui/Button";
 
 export default function SessionGuard() {
+  const WARNING_TIME = 120;
   const [showAlert, setShowAlert] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(120); // 2 minute warning
+  const [timeLeft, setTimeLeft] = useState(WARNING_TIME);
 
   useEffect(() => {
-    // Logic: Trigger warning after 13 minutes of inactivity (for a 15-min session)
-    const warningTimer = setTimeout(() => setShowAlert(true), 1000 * 5); // Shortened for demo
+    const warningTimer = setTimeout(() => {
+      setShowAlert(true);
+    }, 1000 * 10); // demo delay
 
     return () => clearTimeout(warningTimer);
   }, []);
 
+  useEffect(() => {
+    if (!showAlert) return;
+
+    const countdown = setInterval(() => {
+      setTimeLeft((t) => {
+        if (t <= 1) {
+          window.location.href = "/logout";
+          return 0;
+        }
+        return t - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(countdown);
+  }, [showAlert]);
+
   const extendSession = () => {
     setShowAlert(false);
-    // Logic to refresh API token would go here
+    setTimeLeft(WARNING_TIME);
   };
 
   return (
-    <Modal 
-      isOpen={showAlert} 
-      onClose={() => setShowAlert(false)} 
-      title="Security Timeout Warning"
-    >
-      <div className="space-y-4">
+    <Modal open={showAlert} onClose={() => {}} title="Security Timeout Warning">
+      <div className="space-y-5">
         <p className="text-lg text-gray-700">
-          For your security, your session will end in <span className="font-bold">2 minutes</span> due to inactivity.
+          Your session will end in{" "}
+          <span className="font-bold text-red-600">
+            {timeLeft} seconds
+          </span>{" "}
+          due to inactivity.
         </p>
+
         <div className="flex flex-col gap-3">
           <Button onClick={extendSession} variant="primary">
-            Yes, Keep Me Logged In
+            Keep Me Logged In
           </Button>
-          <Button onClick={() => window.location.href = '/logout'} variant="secondary">
-            No, Log Me Out
+
+          <Button
+            onClick={() => (window.location.href = "/logout")}
+            variant="secondary"
+          >
+            Log Me Out
           </Button>
         </div>
       </div>

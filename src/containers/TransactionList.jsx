@@ -1,46 +1,63 @@
-import React from 'react';
-import AccessibleIcon from '../components/ui/AccessibleIcon';
-import { ArrowUpRight, ArrowDownLeft, AlertCircle } from 'lucide-react';
+import AccessibleIcon from "../components/ui/AccessibleIcon";
+import { ArrowUpRight, ArrowDownLeft, AlertCircle } from "lucide-react";
 
-export default function TransactionList({ transactions, isSimplified }) {
+export default function TransactionList({ transactions = [], isSimplified }) {
   return (
-    <section aria-label="Transaction History" className="space-y-4">
-      <h2 className="text-2xl font-bold mb-4">
+    <section aria-label="Transaction History" className="space-y-6">
+      <h2 className="text-2xl font-bold">
         {isSimplified ? "Money History" : "Recent Transactions"}
       </h2>
-      
-      <ul className="divide-y-2 divide-gray-200">
-        {transactions.map((tx) => (
-          <li 
-            key={tx.id} 
-            className="py-4 flex justify-between items-center focus-within:bg-blue-50 p-2 rounded"
-          >
-            <div className="flex items-center gap-4">
-              {/* Non-Color Indicator: Icon + Color + Text */}
-              <div className={`p-2 rounded-full ${tx.amount > 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-                <AccessibleIcon 
-                  icon={tx.amount > 0 ? ArrowDownLeft : ArrowUpRight} 
-                  label={tx.amount > 0 ? "Money Received" : "Money Sent"} 
-                />
-              </div>
-              <div>
-                <p className="font-bold text-lg">{tx.merchant}</p>
-                <p className="text-sm text-gray-600">{tx.date}</p>
-              </div>
-            </div>
 
-            <div className="text-right">
-              <p className={`text-xl font-black ${tx.amount > 0 ? 'text-green-700' : 'text-gray-900'}`}>
-                {tx.amount > 0 ? '+' : ''}{tx.amount} USD
-              </p>
-              {tx.status === 'pending' && (
-                <span className="flex items-center gap-1 text-sm font-medium text-amber-700">
-                  <AlertCircle size={14} /> {isSimplified ? "Processing" : "Pending"}
-                </span>
-              )}
-            </div>
-          </li>
-        ))}
+      <ul className="divide-y divide-gray-200 bg-white rounded-xl shadow-sm">
+        {transactions.map((tx) => {
+          const isCredit = tx.amount > 0;
+          const Icon = isCredit ? ArrowDownLeft : ArrowUpRight;
+
+          return (
+            <li
+              key={tx.id}
+              className="flex items-center justify-between p-4
+                         hover:bg-blue-50 focus-within:bg-blue-50 transition"
+            >
+              <div className="flex items-center gap-4">
+                <div
+                  className={`p-3 rounded-full ${
+                    isCredit
+                      ? "bg-green-100 text-green-700"
+                      : "bg-red-100 text-red-700"
+                  }`}
+                >
+                  <AccessibleIcon label={isCredit ? "Money received" : "Money sent"}>
+                    <Icon size={20} />
+                  </AccessibleIcon>
+                </div>
+
+                <div>
+                  <p className="font-semibold text-lg">{tx.merchant}</p>
+                  <p className="text-sm text-gray-500">{tx.date}</p>
+                </div>
+              </div>
+
+              <div className="text-right space-y-1">
+                <p
+                  className={`text-xl font-bold ${
+                    isCredit ? "text-green-700" : "text-gray-900"
+                  }`}
+                >
+                  {isCredit ? "+" : ""}
+                  {tx.amount} USD
+                </p>
+
+                {tx.status === "pending" && (
+                  <span className="flex items-center gap-1 text-sm text-amber-700 font-medium">
+                    <AlertCircle size={14} />
+                    {isSimplified ? "Processing" : "Pending"}
+                  </span>
+                )}
+              </div>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
